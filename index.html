@@ -1,57 +1,1087 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <title>mlsGAZOLE</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-  <style>
-    :root{--bg:#f2f2f7;--card:#fff;--ink:#000;--sec:rgba(60,60,67,.6);--sep:rgba(60,60,67,.18);--fill:rgba(118,118,128,.12);--blue:#007aff;--green:#34c759;--orange:#ff9500;--red:#ff3b30;--glass:rgba(255,255,255,.74);color-scheme:light}
-    @media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--ink:#fff;--sec:rgba(235,235,245,.6);--sep:rgba(84,84,88,.55);--fill:rgba(118,118,128,.24);--blue:#0a84ff;--green:#30d158;--orange:#ff9f0a;--red:#ff453a;--glass:rgba(28,28,30,.72);color-scheme:dark}}
-    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%;margin:0;overflow:hidden}body{font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;letter-spacing:-.022em}button,input{font:inherit;color:inherit;letter-spacing:inherit}button{border:0;background:none;cursor:pointer;padding:0}:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 55%,transparent);outline-offset:2px}.glass{background:var(--glass);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:0 0 0 .5px var(--sep),0 8px 30px rgba(0,0,0,.16)}
-    #map{position:fixed;inset:0;background:var(--bg)}.leaflet-tile-pane{filter:saturate(.75) brightness(1.03)}@media(prefers-color-scheme:dark){.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.85) saturate(.7)}}#fuels{position:fixed;z-index:500;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;right:68px;display:flex;gap:4px;padding:5px;border-radius:24px;overflow-x:auto;scrollbar-width:none}#fuels::-webkit-scrollbar{display:none}.pill{flex:none;height:38px;padding:0 15px;border-radius:19px;font-size:15px;font-weight:600;color:var(--ink);transition:background .2s,color .2s}.pill[aria-pressed=true]{background:var(--blue);color:#fff}#loc{position:fixed;z-index:500;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--blue)}#loc:active,.pill:active{opacity:.6}#loc svg{width:22px;height:22px}
-    #sheet{position:fixed;z-index:600;left:0;right:0;bottom:0;height:88vh;display:flex;flex-direction:column;border-radius:20px 20px 0 0;transform:translateY(var(--y,60vh));transition:transform .42s cubic-bezier(.32,.72,0,1);padding-bottom:env(safe-area-inset-bottom,0px)}.drag{touch-action:none;cursor:grab}.grab{height:22px;display:grid;place-items:center}.grab i{width:36px;height:5px;border-radius:3px;background:var(--sec);opacity:.5}.head{padding:0 20px 8px}h1{margin:0;font-size:clamp(28px,8vw,34px);line-height:1.1;font-weight:700;letter-spacing:.012em}#sub{margin:4px 0 0;font-size:15px;color:var(--sec);min-height:20px}.ctl{padding:6px 16px 10px;display:grid;gap:10px}.search{display:flex;align-items:center;gap:8px;height:40px;padding:0 10px;border-radius:12px;background:var(--fill)}.search svg{width:17px;height:17px;flex:none;color:var(--sec)}.search input{flex:1;min-width:0;border:0;background:none;outline:0;font-size:17px}.search input::placeholder{color:var(--sec)}.seg{display:grid;grid-template-columns:repeat(4,1fr);padding:2px;border-radius:9px;background:var(--fill)}.seg button{height:30px;border-radius:7px;font-size:14px;font-weight:500;transition:background .2s,box-shadow .2s}.seg button[aria-pressed=true]{background:var(--card);font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}#scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:4px 16px 24px}#list{background:var(--card);border-radius:12px;overflow:hidden}.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 14px;position:relative}.row+.row:before{content:"";position:absolute;top:0;left:38px;right:0;height:.5px;background:var(--sep)}.row:active{background:var(--fill)}.dot{width:12px;height:12px;border-radius:50%;flex:none}.row .t{flex:1;min-width:0}.row .t b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .t small{color:var(--sec);font-size:14px}.row .p{font-weight:600;font-variant-numeric:tabular-nums}.empty{padding:28px 20px;text-align:center;color:var(--sec);font-size:15px}.credit{margin:14px 6px 0;font-size:12px;color:var(--sec);text-align:center}.pin{display:flex;width:max-content;align-items:center;gap:6px;transform:translate(-50%,-50%);padding:5px 10px 5px 8px;border-radius:999px;background:var(--card);color:var(--ink);font-size:14px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;box-shadow:0 0 0 .5px var(--sep),0 3px 10px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.32,.72,0,1)}.pin .dot{width:9px;height:9px}.sel .pin{transform:translate(-50%,-50%) scale(1.18);background:var(--blue);color:#fff}.me{width:18px;height:18px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 0 0 6px color-mix(in srgb,var(--blue) 25%,transparent),0 2px 6px rgba(0,0,0,.3)}
-    .pin{position:relative;transform-origin:50% 100%;transform:translate(-50%,calc(-100% - 5px))}
-    .pin::after{content:"";position:absolute;z-index:-1;left:50%;bottom:-3px;width:10px;height:10px;margin-left:-5px;transform:rotate(45deg);border-radius:0 0 3px 0;background:inherit}
-    .sel .pin{transform:translate(-50%,calc(-100% - 5px)) scale(1.18)}
-    .leaflet-popup-content-wrapper{border-radius:16px;padding:0;background:var(--glass);color:var(--ink);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:0 0 0 .5px var(--sep),0 10px 36px rgba(0,0,0,.28)}.leaflet-popup-tip{display:none}.leaflet-popup-content{margin:16px 18px;min-width:min(240px,64vw)}.leaflet-container a.leaflet-popup-close-button{color:var(--sec);top:8px;right:8px}.pop b{font-size:17px;font-weight:600;display:block}.pop .c{color:var(--sec);font-size:15px}.pop table{width:100%;margin:12px 0;border-collapse:collapse;font-size:15px}.pop td{padding:4px 0;border-top:.5px solid var(--sep)}.pop td+td{text-align:right;font-weight:600}.pop .m{color:var(--sec);font-size:13px;margin:0 0 12px}.pop a{display:block;text-align:center;padding:11px;border-radius:12px;background:var(--blue);color:#fff;font-weight:600;text-decoration:none}
-    @media(min-width:700px){:root{--pw:clamp(340px,32vw,420px)}#sheet{left:12px;top:12px;bottom:12px;right:auto;width:var(--pw);height:auto;border-radius:20px;transform:none;padding-bottom:0;transition:none}.grab{height:14px}.grab i{display:none}.drag{cursor:default}#fuels{left:calc(var(--pw) + 24px);right:auto;width:max-content;max-width:calc(100% - var(--pw) - 94px)}}@media(max-height:520px){h1{font-size:26px}.head{padding-bottom:2px}.ctl{padding-bottom:6px;gap:6px}.pill{height:34px}.row{padding:8px 14px}}@media(max-width:360px){.pill{padding:0 12px;font-size:14px}.row{padding:10px 12px}}@media(prefers-reduced-motion:reduce){#sheet,.pin,.pill,.seg button{transition:none}}
-  </style>
-</head>
-<body>
-  <div id="map"></div>
-  <div id="fuels" class="glass" role="group" aria-label="Carburant"></div>
-  <button id="loc" class="glass" aria-label="Ma position"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5 3.8 10.2c-.9.4-.8 1.7.2 1.9l6.4 1.5 1.5 6.4c.2 1 1.5 1.1 1.9.2l6.7-16.7c.3-.8-.4-1.5-1-1.9z"/></svg></button>
-  <section id="sheet" class="glass" aria-label="Stations">
-    <div class="drag" id="drag"><div class="grab"><i></i></div><div class="head"><h1>mlsGAZOLE</h1><p id="sub">Chargement…</p></div></div>
-    <div class="ctl"><label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="q" type="search" placeholder="Rechercher une ville ou une adresse" enterkeyhint="search" autocomplete="off" aria-label="Rechercher"></label><div class="seg" id="radius" role="group" aria-label="Rayon"></div></div>
-    <div id="scroll"><div id="list"></div><p class="credit">Prix : prix-carburants.gouv.fr · Fond de carte : © OpenStreetMap</p></div>
-  </section>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-  <script>
-    const API="https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/prix-des-carburants-en-france-flux-instantane-v2/records",NAMES={gazole:"Gazole",e10:"SP95-E10",sp95:"SP95",sp98:"SP98",e85:"E85",gplc:"GPLc"},RADII=[3,5,10,20],$=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),fmt=n=>n.toFixed(3).replace(".",",")+" €",desktop=()=>matchMedia("(min-width:700px)").matches;
-    let fuel="gazole",radius=5,center={lat:48.8566,lon:2.3522},token=0,selectedId=null,meMark=null;
-    function buildControls(){$("fuels").innerHTML=Object.keys(NAMES).map(k=>`<button class="pill" data-k="${k}" aria-pressed="${k===fuel}">${NAMES[k]}</button>`).join("");$("radius").innerHTML=RADII.map(r=>`<button data-r="${r}" aria-pressed="${r===radius}">${r} km</button>`).join("")}
-    function sync(){document.querySelectorAll("[data-k]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===fuel));document.querySelectorAll("[data-r]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.r===radius))}
-    $("fuels").onclick=e=>{const b=e.target.closest("[data-k]");if(b){fuel=b.dataset.k;sync();load()}};$("radius").onclick=e=>{const b=e.target.closest("[data-r]");if(b){radius=+b.dataset.r;sync();load()}};
-    const map=L.map("map",{zoomControl:false,attributionControl:false}).setView([center.lat,center.lon],13);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(map);
-    const layer=L.layerGroup().addTo(map),markers=new Map();
-    const km=(a,b,c,d)=>{const r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 12742*Math.asin(Math.sqrt(h))},tone=t=>t<1/3?"var(--green)":t<2/3?"var(--orange)":"var(--red)";
-    async function page(offset){const p=new URLSearchParams({where:`within_distance(geom, geom'POINT(${center.lon} ${center.lat})', ${radius}km) AND ${fuel}_prix is not null`,order_by:`${fuel}_prix asc`,limit:100,offset});const res=await fetch(API+"?"+p);if(!res.ok)throw Error("code "+res.status);return res.json()}
-    async function load(){const my=++token;$("sub").textContent="Chargement des prix…";try{const first=await page(0);let rows=first.results;const more=[];for(let o=100;o<Math.min(first.total_count,300);o+=100)more.push(page(o));(await Promise.all(more)).forEach(x=>rows=rows.concat(x.results));if(my===token)render(rows)}catch(e){if(my===token){ $("list").innerHTML=`<div class="empty">Impossible de charger les prix (${esc(e.message)}). Vérifie ta connexion et que la page est servie en https.</div>`;$("sub").textContent="Hors ligne"}}}
-    function render(rows){layer.clearLayers();markers.clear();selectedId=null;$("list").innerHTML="";rows=rows.filter(s=>s.geom).map(s=>({s,price:s[fuel+"_prix"],lat:s.geom.lat,lon:s.geom.lon,d:km(center.lat,center.lon,s.geom.lat,s.geom.lon)})).sort((a,b)=>a.price-b.price);if(!rows.length){$("sub").textContent="Aucune station";$("list").innerHTML=`<div class="empty">Aucune station ne propose du ${NAMES[fuel]} dans ce rayon. Essaie 10 ou 20 km.</div>`;return}const min=rows[0].price,max=rows.at(-1).price;$("sub").textContent=`${rows.length} stations · dès ${fmt(min)}`;rows.forEach(({s,price,lat,lon,d})=>{const col=tone(max===min?0:(price-min)/(max-min)),icon=L.divIcon({className:"",iconSize:[0,0],html:`<div class="pin"><span class="dot" style="background:${col}"></span>${price.toFixed(3).replace(".",",")}</div>`}),prices=Object.keys(NAMES).filter(k=>s[k+"_prix"]!=null).map(k=>`<tr><td>${NAMES[k]}</td><td>${fmt(s[k+"_prix"])}</td></tr>`).join(""),maj=s[fuel+"_maj"]?new Date(s[fuel+"_maj"]).toLocaleDateString("fr-FR",{day:"numeric",month:"long"}):"date inconnue",m=L.marker([lat,lon],{icon}).addTo(layer).bindPopup(`<div class="pop"><b>${esc(s.adresse)}</b><span class="c">${esc(s.cp)} ${esc(s.ville)}</span><table>${prices}</table><p class="m">${NAMES[fuel]} mis à jour le ${maj} · à ${d.toFixed(1).replace(".",",")} km</p><a href="https://maps.apple.com/?daddr=${lat},${lon}&dirflg=d" target="_blank" rel="noopener">Itinéraire</a></div>`,{closeButton:false,offset:[0,-42],autoPanPaddingTopLeft:[desktop()?sheet.offsetWidth+30:20,80],autoPanPaddingBottomRight:[20,desktop()?20:innerHeight*.45]});m.on("click",()=>select(s.id));m.on("popupclose",()=>select(null));markers.set(s.id,m);const row=document.createElement("button");row.className="row";row.dataset.id=s.id;row.innerHTML=`<span class="dot" style="background:${col}"></span><span class="t"><b>${esc(s.adresse)}</b><small>${esc(s.ville)} · ${d.toFixed(1).replace(".",",")} km</small></span><span class="p">${fmt(price)}</span>`;row.onclick=()=>{if(!desktop())snap("peek");map.setView([lat,lon],Math.max(map.getZoom(),15));m.openPopup()};$("list").appendChild(row)});const b=L.latLng(center.lat,center.lon).toBounds(radius*2000);map.fitBounds(b,{paddingTopLeft:[desktop()?sheet.offsetWidth+30:20,80],paddingBottomRight:[20,desktop()?20:innerHeight*.45+10],maxZoom:15})}
-    function select(id){if(selectedId&&markers.get(selectedId))markers.get(selectedId)._icon?.classList.remove("sel");selectedId=id;if(id&&markers.get(id))markers.get(id)._icon?.classList.add("sel")}
-    let accCircle=null;
-    function setCenter(lat,lon,acc){center={lat,lon};if(meMark)meMark.remove();if(accCircle)accCircle.remove();accCircle=acc?L.circle([lat,lon],{radius:acc,weight:0,fillColor:"#007aff",fillOpacity:.12,interactive:false}).addTo(map):null;meMark=L.marker([lat,lon],{icon:L.divIcon({className:"",iconSize:[18,18],html:'<div class="me"></div>'}),interactive:false,zIndexOffset:-500}).addTo(map);map.setView([lat,lon],13);load()}
-    $("loc").onclick=()=>{if(!navigator.geolocation){$("sub").textContent="Position indisponible";return}$("sub").textContent="Localisation…";navigator.geolocation.getCurrentPosition(p=>setCenter(p.coords.latitude,p.coords.longitude,p.coords.accuracy),()=>{$("sub").textContent="Position refusée. Recherche une ville.";load()},{enableHighAccuracy:true,timeout:10000})};
-    $("q").addEventListener("keydown",async e=>{if(e.key!=="Enter")return;const q=e.target.value.trim();if(!q)return;e.target.blur();$("sub").textContent="Recherche…";try{const r=await(await fetch("https://api-adresse.data.gouv.fr/search/?limit=1&q="+encodeURIComponent(q))).json(),f=r.features[0];if(!f){$("sub").textContent="Adresse introuvable";return}setCenter(f.geometry.coordinates[1],f.geometry.coordinates[0])}catch{$("sub").textContent="Recherche impossible"}});
-    const sheet=$("sheet");let det="half";const pos=()=>{const h=sheet.offsetHeight;return{full:0,half:h-innerHeight*.45,peek:h-215}};function snap(n){det=n;sheet.style.transition="";sheet.style.setProperty("--y",pos()[n]+"px")}let sy=0,base=0,t0=0;
-    $("drag").addEventListener("pointerdown",e=>{if(desktop())return;sy=e.clientY;base=pos()[det];t0=performance.now();sheet.style.transition="none";$("drag").setPointerCapture(e.pointerId)});$("drag").addEventListener("pointermove",e=>{if(!$("drag").hasPointerCapture(e.pointerId))return;sheet.style.setProperty("--y",Math.min(Math.max(base+e.clientY-sy,0),pos().peek)+"px")});$("drag").addEventListener("pointerup",e=>{if(!$("drag").hasPointerCapture(e.pointerId))return;const v=(e.clientY-sy)/Math.max(performance.now()-t0,1),y=base+e.clientY-sy+v*220,p=pos();snap(Object.keys(p).reduce((a,k)=>Math.abs(p[k]-y)<Math.abs(p[a]-y)?k:a,"half"))});addEventListener("resize",()=>desktop()?sheet.style.removeProperty("--y"):snap(det));
-    buildControls();if(!desktop())snap("half");if(navigator.geolocation)$("loc").click();else load();
-  </script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta
+      name="theme-color"
+      content="#e9e7e1"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#0d0e10"
+      media="(prefers-color-scheme: dark)"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>mlsGAZOLE</title>
+    <link rel="icon" type="image/svg+xml" href="logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap" /></noscript>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"
+    />
+    <style>
+      :root {
+        --bg: #e9e7e1;
+        --card: #fbfaf7;
+        --ink: #16140f;
+        --sec: rgba(22, 20, 15, 0.62);
+        --sep: rgba(22, 20, 15, 0.1);
+        --fill: rgba(22, 20, 15, 0.06);
+        --accent: #ffb400;
+        --on-accent: #1a1300;
+        --cheap: #1fa85a;
+        --mid: #8a867c;
+        --dear: #e5483b;
+        --glass: rgba(251, 250, 247, 0.5);
+        --glass-pop: rgba(251, 250, 247, 0.86);
+        --spec: rgba(255, 255, 255, 0.75);
+        --rim: rgba(255, 255, 255, 0.35);
+        --shade: rgba(22, 20, 15, 0.18);
+        --ease: cubic-bezier(0.32, 0.72, 0, 1);
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d0e10;
+          --card: #1a1c1f;
+          --ink: #f4f1ea;
+          --sec: rgba(244, 241, 234, 0.62);
+          --sep: rgba(244, 241, 234, 0.1);
+          --fill: rgba(244, 241, 234, 0.08);
+          --cheap: #3ddc84;
+          --mid: #8e8a80;
+          --dear: #ff5a4d;
+          --glass: rgba(26, 28, 31, 0.5);
+          --glass-pop: rgba(26, 28, 31, 0.88);
+          --spec: rgba(255, 255, 255, 0.2);
+          --rim: rgba(255, 255, 255, 0.08);
+          --shade: rgba(0, 0, 0, 0.45);
+          color-scheme: dark;
+        }
+      }
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+      }
+      body {
+        font:
+          400 17px/24px "Barlow",
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+        color: var(--ink);
+        background: var(--bg);
+        -webkit-font-smoothing: antialiased;
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        border: 0;
+        background: none;
+        cursor: pointer;
+        padding: 0;
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      /* Liquid glass : verre fin, reflet spéculaire en haut, liseré lumineux */
+      .glass,
+      .leaflet-popup-content-wrapper {
+        background:
+          linear-gradient(160deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 40%),
+          var(--surface, var(--glass));
+        -webkit-backdrop-filter: blur(24px) saturate(200%);
+        backdrop-filter: blur(24px) saturate(200%);
+        box-shadow:
+          inset 0 1px 0 var(--spec),
+          inset 0 0 0 1px var(--rim),
+          0 12px 32px var(--shade);
+      }
+      #map {
+        position: fixed;
+        inset: 0;
+        background: var(--bg);
+      }
+      #fuels {
+        position: fixed;
+        z-index: 500;
+        top: calc(env(safe-area-inset-top, 0px) + 12px);
+        left: 12px;
+        right: 72px;
+        display: flex;
+        gap: 4px;
+        padding: 4px;
+        border-radius: 24px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      #fuels::-webkit-scrollbar {
+        display: none;
+      }
+      .pill {
+        flex: none;
+        height: 40px;
+        padding: 0 16px;
+        border-radius: 20px;
+        font-size: 16px;
+        font-weight: 500;
+        color: var(--ink);
+        transition:
+          background-color 0.2s,
+          color 0.2s,
+          opacity 0.1s;
+      }
+      .pill[aria-pressed="true"] {
+        background: var(--accent);
+        color: var(--on-accent);
+        font-weight: 600;
+      }
+      #loc {
+        position: fixed;
+        z-index: 500;
+        top: calc(env(safe-area-inset-top, 0px) + 12px);
+        right: 12px;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        color: var(--ink);
+        transition:
+          transform 0.1s,
+          opacity 0.1s;
+      }
+      #loc:active,
+      .pill:active {
+        opacity: 0.6;
+      }
+      #loc:active {
+        transform: scale(0.96);
+      }
+      #loc svg {
+        width: 20px;
+        height: 20px;
+      }
+      #sheet {
+        position: fixed;
+        z-index: 600;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 88vh;
+        display: flex;
+        flex-direction: column;
+        border-radius: 28px 28px 0 0;
+        transform: translateY(var(--y, 60vh));
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      .drag {
+        touch-action: none;
+        cursor: grab;
+      }
+      .grab {
+        height: 24px;
+        display: grid;
+        place-items: center;
+      }
+      .grab i {
+        width: 36px;
+        height: 4px;
+        border-radius: 2px;
+        background: var(--sec);
+        opacity: 0.5;
+      }
+      .head {
+        padding: 0 20px 8px;
+      }
+      h1 {
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 32px;
+        line-height: 36px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+      .logo {
+        width: 32px;
+        height: 32px;
+        flex: none;
+      }
+      #sub {
+        margin: 4px 0 0;
+        font-size: 15px;
+        line-height: 20px;
+        color: var(--sec);
+        min-height: 20px;
+        font-variant-numeric: tabular-nums;
+      }
+      .ctl {
+        padding: 8px 16px 12px;
+        display: grid;
+        gap: 12px;
+      }
+      .search {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 44px;
+        padding: 0 12px;
+        border-radius: 14px;
+        background: var(--fill);
+        box-shadow: inset 0 0 0 1px var(--sep);
+      }
+      .search svg {
+        width: 16px;
+        height: 16px;
+        flex: none;
+        color: var(--sec);
+      }
+      .search input {
+        flex: 1;
+        min-width: 0;
+        border: 0;
+        background: none;
+        outline: 0;
+        font-size: 17px;
+      }
+      .search input::placeholder {
+        color: var(--sec);
+      }
+      .seg {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        padding: 4px;
+        border-radius: 14px;
+        background: var(--fill);
+        box-shadow: inset 0 0 0 1px var(--sep);
+      }
+      .seg button {
+        height: 32px;
+        border-radius: 10px;
+        font-size: 15px;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        transition:
+          background-color 0.2s,
+          box-shadow 0.2s,
+          transform 0.1s;
+      }
+      .seg button:active {
+        transform: scale(0.96);
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--card);
+        font-weight: 600;
+        box-shadow:
+          inset 0 1px 0 var(--spec),
+          0 2px 6px var(--shade);
+      }
+      #scroll {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        overscroll-behavior: contain;
+        padding: 4px 16px 24px;
+      }
+      #list {
+        background: var(--card);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: inset 0 0 0 1px var(--sep);
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        min-height: 60px;
+        text-align: left;
+        padding: 8px 16px;
+        position: relative;
+      }
+      .row + .row::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 40px;
+        right: 0;
+        height: 1px;
+        background: var(--sep);
+      }
+      .row:active {
+        background: var(--fill);
+      }
+      .dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        flex: none;
+      }
+      .row .t {
+        flex: 1;
+        min-width: 0;
+      }
+      .row .t b {
+        display: block;
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .row .t small {
+        color: var(--sec);
+        font-size: 14px;
+        line-height: 20px;
+        letter-spacing: 0.01em;
+      }
+      .row .p {
+        font-size: 18px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .empty {
+        padding: 28px 20px;
+        text-align: center;
+        color: var(--sec);
+        font-size: 15px;
+      }
+      .credit {
+        margin: 16px 8px 0;
+        font-size: 12px;
+        line-height: 16px;
+        letter-spacing: 0.02em;
+        color: var(--sec);
+        text-align: center;
+      }
+      /* Pins : un totem de prix */
+      .pin {
+        position: relative;
+        display: flex;
+        width: max-content;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 12px 4px 8px;
+        border-radius: 16px;
+        background: var(--card);
+        color: var(--ink);
+        font-size: 16px;
+        line-height: 24px;
+        font-weight: 600;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+        transform-origin: 50% 100%;
+        transform: translate(-50%, calc(-100% - 6px));
+        box-shadow:
+          inset 0 0 0 1px var(--sep),
+          0 4px 12px var(--shade);
+        transition:
+          transform 0.25s var(--ease),
+          background-color 0.2s;
+      }
+      .pin .dot {
+        width: 8px;
+        height: 8px;
+      }
+      .pin::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        left: 50%;
+        bottom: -3px;
+        width: 8px;
+        height: 8px;
+        margin-left: -4px;
+        transform: rotate(45deg);
+        border-radius: 0 0 2px 0;
+        background: inherit;
+      }
+      .sel .pin {
+        transform: translate(-50%, calc(-100% - 6px)) scale(1.12);
+        background: var(--accent);
+        color: var(--on-accent);
+        box-shadow: 0 6px 16px var(--shade);
+      }
+      .pin.mini {
+        padding: 4px;
+        gap: 0;
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        box-shadow:
+          0 0 0 2px var(--card),
+          0 2px 6px var(--shade);
+      }
+      .pin.mini .lbl,
+      .pin.mini::after {
+        display: none;
+      }
+      .pin.mini .dot {
+        width: 10px;
+        height: 10px;
+      }
+      .me {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #0a84ff;
+        border: 3px solid #fff;
+        box-shadow:
+          0 0 0 6px rgba(10, 132, 255, 0.25),
+          0 2px 6px rgba(0, 0, 0, 0.3);
+      }
+      /* Pop-up */
+      .leaflet-popup {
+        transform-origin: 50% 100%;
+      }
+      .leaflet-popup-content-wrapper {
+        --surface: var(--glass-pop);
+        border-radius: 20px;
+        padding: 0;
+        color: var(--ink);
+        animation: rise 0.28s var(--ease);
+      }
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(8px) scale(0.96);
+        }
+      }
+      .leaflet-popup-tip-container {
+        display: block;
+        height: 10px;
+        margin-top: -1px;
+      }
+      .leaflet-popup-tip {
+        width: 16px;
+        height: 16px;
+        margin: -8px auto 0;
+        background: var(--glass-pop);
+        box-shadow: 2px 2px 0 var(--rim);
+        -webkit-backdrop-filter: blur(32px);
+        backdrop-filter: blur(32px);
+      }
+      .leaflet-popup-content {
+        margin: 0;
+        padding: 20px;
+        min-width: min(248px, 64vw);
+      }
+      .pop b {
+        display: block;
+        font-size: 18px;
+        line-height: 24px;
+        font-weight: 600;
+      }
+      .pop .c {
+        color: var(--sec);
+        font-size: 15px;
+        line-height: 20px;
+      }
+      .pop table {
+        width: 100%;
+        margin: 12px 0;
+        border-collapse: collapse;
+        font-size: 15px;
+        font-variant-numeric: tabular-nums;
+      }
+      .pop td {
+        padding: 8px 0;
+        color: var(--sec);
+        border-top: 1px solid var(--sep);
+      }
+      .pop td + td {
+        text-align: right;
+      }
+      .pop tr.on td {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .pop tr.on td + td {
+        font-size: 24px;
+        line-height: 32px;
+      }
+      .pop .m {
+        color: var(--sec);
+        font-size: 13px;
+        line-height: 16px;
+        letter-spacing: 0.02em;
+        margin: 0 0 16px;
+      }
+      .pop > :last-child {
+        margin-bottom: 0;
+      }
+      .pop a {
+        display: block;
+        text-align: center;
+        padding: 12px;
+        border-radius: 14px;
+        background: var(--accent);
+        color: var(--on-accent);
+        font-weight: 600;
+        text-decoration: none;
+        transition: transform 0.1s;
+      }
+      .pop a:active {
+        transform: scale(0.96);
+      }
+      @media (max-width: 699px) {
+        #sheet {
+          will-change: transform;
+        }
+      }
+      @media (min-width: 700px) {
+        :root {
+          --pw: clamp(340px, 32vw, 420px);
+        }
+        #sheet {
+          left: 12px;
+          top: 12px;
+          bottom: 12px;
+          right: auto;
+          width: var(--pw);
+          height: auto;
+          border-radius: 28px;
+          transform: none;
+          padding-bottom: 0;
+        }
+        .grab {
+          height: 16px;
+        }
+        .grab i {
+          display: none;
+        }
+        .drag {
+          cursor: default;
+        }
+        #fuels {
+          left: calc(var(--pw) + 24px);
+          right: auto;
+          width: max-content;
+          max-width: calc(100% - var(--pw) - 96px);
+        }
+      }
+      @media (max-height: 520px) {
+        h1 {
+          font-size: 28px;
+          line-height: 32px;
+        }
+        .head {
+          padding-bottom: 4px;
+        }
+        .ctl {
+          padding-bottom: 8px;
+          gap: 8px;
+        }
+        .pill {
+          height: 36px;
+        }
+        .row {
+          min-height: 48px;
+        }
+      }
+      @media (max-width: 360px) {
+        .pill {
+          padding: 0 12px;
+          font-size: 15px;
+        }
+        .row {
+          padding: 8px 12px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        ::before,
+        ::after {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+      @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+        .glass,
+        .leaflet-popup-content-wrapper,
+        .leaflet-popup-tip {
+          background: var(--card);
+          -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+        }
+      }
+      @media (prefers-contrast: more) {
+        :root {
+          --sec: var(--ink);
+          --sep: currentColor;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="map"></div>
+    <div id="fuels" class="glass" role="group" aria-label="Carburant"></div>
+    <button id="loc" class="glass" aria-label="Ma position">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path
+          d="M20.5 3.5 3.8 10.2c-.9.4-.8 1.7.2 1.9l6.4 1.5 1.5 6.4c.2 1 1.5 1.1 1.9.2l6.7-16.7c.3-.8-.4-1.5-1-1.9z"
+        />
+      </svg>
+    </button>
+    <section id="sheet" class="glass" aria-label="Stations">
+      <div class="drag" id="drag">
+        <div class="grab"><i></i></div>
+        <div class="head">
+          <h1><img class="logo" src="logo.svg" alt="" />mlsGAZOLE</h1>
+          <p id="sub" aria-live="polite">Chargement…</p>
+        </div>
+      </div>
+      <div class="ctl">
+        <label class="search"
+          ><svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+          >
+            <circle cx="10.5" cy="10.5" r="6.5" />
+            <path d="m16 16 4.5 4.5" /></svg
+          ><input
+            id="q"
+            type="search"
+            placeholder="Rechercher une ville ou une adresse"
+            enterkeyhint="search"
+            autocomplete="off"
+            aria-label="Rechercher"
+        /></label>
+        <div class="seg" id="radius" role="group" aria-label="Rayon"></div>
+      </div>
+      <div id="scroll">
+        <div id="list"></div>
+        <p class="credit">
+          Prix : prix-carburants.gouv.fr · Fond de carte : © Esri, © OpenStreetMap
+        </p>
+      </div>
+    </section>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <script>
+      const API =
+          "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/prix-des-carburants-en-france-flux-instantane-v2/records",
+        NAMES = {
+          gazole: "Gazole",
+          e10: "SP95-E10",
+          sp95: "SP95",
+          sp98: "SP98",
+          e85: "E85",
+          gplc: "GPLc",
+        },
+        RADII = [3, 5, 10, 20],
+        $ = (id) => document.getElementById(id),
+        esc = (s) =>
+          String(s ?? "").replace(
+            /[&<>"']/g,
+            (c) =>
+              ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;",
+              })[c],
+          ),
+        num = (n, d) => n.toFixed(d).replace(".", ","),
+        fmt = (n) => num(n, 3) + " €",
+        desktop = () => matchMedia("(min-width:700px)").matches;
+      const nice = (a) => {
+        a = String(a ?? "");
+        return a === a.toUpperCase() && /[A-Z]/.test(a)
+          ? a
+              .toLowerCase()
+              .replace(/(^|[\s'’\-\/])(\p{L})/gu, (m, p, c) => p + c.toUpperCase())
+              .replace(/(?<=\s)(De|Du|Des|La|Le|Les|Et|Sur|Sous|Aux?|En)(?=\s)/g, (w) => w.toLowerCase())
+          : a;
+      };
+      let fuel = "gazole",
+        radius = 5,
+        center = { lat: 48.8566, lon: 2.3522 },
+        token = 0,
+        selectedId = null,
+        meMark = null;
+      function buildControls() {
+        $("fuels").innerHTML = Object.keys(NAMES)
+          .map(
+            (k) =>
+              `<button class="pill" data-k="${k}" aria-pressed="${k === fuel}">${NAMES[k]}</button>`,
+          )
+          .join("");
+        $("radius").innerHTML = RADII.map(
+          (r) =>
+            `<button data-r="${r}" aria-pressed="${r === radius}">${r} km</button>`,
+        ).join("");
+      }
+      function sync() {
+        document
+          .querySelectorAll("[data-k]")
+          .forEach((b) => b.setAttribute("aria-pressed", b.dataset.k === fuel));
+        document
+          .querySelectorAll("[data-r]")
+          .forEach((b) =>
+            b.setAttribute("aria-pressed", +b.dataset.r === radius),
+          );
+      }
+      $("fuels").onclick = (e) => {
+        const b = e.target.closest("[data-k]");
+        if (b) {
+          fuel = b.dataset.k;
+          sync();
+          load();
+        }
+      };
+      $("radius").onclick = (e) => {
+        const b = e.target.closest("[data-r]");
+        if (b) {
+          radius = +b.dataset.r;
+          sync();
+          load();
+        }
+      };
+      const map = L.map("map", {
+        zoomControl: false,
+        attributionControl: false,
+      }).setView([center.lat, center.lon], 13);
+      const scheme = matchMedia("(prefers-color-scheme: dark)");
+      map.createPane("labels").style.cssText = "z-index:450;pointer-events:none";
+      const esri = (n) =>
+          `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${scheme.matches ? "Dark" : "Light"}_Gray_${n}/MapServer/tile/{z}/{y}/{x}`,
+        tileOpt = { maxNativeZoom: 16, maxZoom: 19 },
+        baseTiles = L.tileLayer(esri("Base"), tileOpt).addTo(map),
+        labelTiles = L.tileLayer(esri("Reference"), { ...tileOpt, pane: "labels" }).addTo(map);
+      scheme.addEventListener("change", () => {
+        baseTiles.setUrl(esri("Base"));
+        labelTiles.setUrl(esri("Reference"));
+      });
+      const layer = L.layerGroup().addTo(map),
+        markers = new Map();
+      const km = (a, b, c, d) => L.latLng(a, b).distanceTo([c, d]) / 1000,
+        tone = (t) =>
+          t < 1 / 3
+            ? "var(--cheap)"
+            : t < 2 / 3
+              ? "var(--mid)"
+              : "var(--dear)";
+      async function page(offset) {
+        const p = new URLSearchParams({
+          where: `within_distance(geom, geom'POINT(${center.lon} ${center.lat})', ${radius}km) AND ${fuel}_prix is not null`,
+          order_by: `${fuel}_prix asc`,
+          limit: 100,
+          offset,
+        });
+        const res = await fetch(API + "?" + p);
+        if (!res.ok) throw Error("code " + res.status);
+        return res.json();
+      }
+      async function load() {
+        const my = ++token;
+        $("sub").textContent = "Chargement des prix…";
+        try {
+          const first = await page(0);
+          let rows = first.results;
+          const more = [];
+          for (let o = 100; o < Math.min(first.total_count, 300); o += 100)
+            more.push(page(o));
+          (await Promise.all(more)).forEach(
+            (x) => (rows = rows.concat(x.results)),
+          );
+          if (my === token) render(rows);
+        } catch (e) {
+          if (my === token) {
+            $("list").innerHTML =
+              `<div class="empty">Impossible de charger les prix (${esc(e.message)}). Vérifie ta connexion et que la page est servie en https.</div>`;
+            $("sub").textContent = "Hors ligne";
+          }
+        }
+      }
+      function render(rows) {
+        layer.clearLayers();
+        markers.clear();
+        selectedId = null;
+        $("list").innerHTML = "";
+        rows = rows
+          .filter((s) => s.geom)
+          .map((s) => ({
+            s,
+            price: s[fuel + "_prix"],
+            lat: s.geom.lat,
+            lon: s.geom.lon,
+            d: km(center.lat, center.lon, s.geom.lat, s.geom.lon),
+          }))
+          .sort((a, b) => a.price - b.price);
+        if (!rows.length) {
+          $("sub").textContent = "Aucune station";
+          $("list").innerHTML =
+            `<div class="empty">Aucune station ne propose du ${NAMES[fuel]} dans ce rayon. Essaie 10 ou 20 km.</div>`;
+          return;
+        }
+        const min = rows[0].price,
+          max = rows.at(-1).price;
+        $("sub").textContent = `${rows.length} stations · dès ${fmt(min)}`;
+        rows.forEach(({ s, price, lat, lon, d }) => {
+          const col = tone(max === min ? 0 : (price - min) / (max - min)),
+            icon = L.divIcon({
+              className: "",
+              iconSize: [0, 0],
+              html: `<div class="pin"><span class="dot" style="background:${col}"></span><span class="lbl">${num(price, 3)}</span></div>`,
+            }),
+            prices = Object.keys(NAMES)
+              .filter((k) => s[k + "_prix"] != null)
+              .map(
+                (k) =>
+                  `<tr${k === fuel ? ' class="on"' : ""}><td>${NAMES[k]}</td><td>${fmt(s[k + "_prix"])}</td></tr>`,
+              )
+              .join(""),
+            maj = s[fuel + "_maj"]
+              ? new Date(s[fuel + "_maj"]).toLocaleDateString("fr-FR", {
+                  day: "numeric",
+                  month: "long",
+                })
+              : "date inconnue",
+            m = L.marker([lat, lon], { icon, zIndexOffset: 1000 - markers.size })
+              .addTo(layer)
+              .bindPopup(
+                `<div class="pop"><b>${esc(nice(s.adresse))}</b><span class="c">${esc(s.cp)} ${esc(nice(s.ville))}</span><table>${prices}</table><p class="m">${NAMES[fuel]} mis à jour le ${maj} · à ${num(d, 1)} km</p><a href="https://maps.apple.com/?daddr=${lat},${lon}&dirflg=d" target="_blank" rel="noopener">Itinéraire</a></div>`,
+                {
+                  closeButton: false,
+                  offset: [0, -26],
+                  autoPanPaddingTopLeft: pad().paddingTopLeft,
+                  autoPanPaddingBottomRight: pad().paddingBottomRight,
+                },
+              );
+          m.on("popupopen", () => select(s.id));
+          m.on("popupclose", () => select(null));
+          markers.set(s.id, m);
+          const row = document.createElement("button");
+          row.className = "row";
+          row.dataset.id = s.id;
+          row.innerHTML = `<span class="dot" style="background:${col}"></span><span class="t"><b>${esc(nice(s.adresse))}</b><small>${esc(nice(s.ville))} · ${num(d, 1)} km</small></span><span class="p">${fmt(price)}</span>`;
+          row.onclick = () => {
+            if (!desktop()) snap("peek");
+            map.setView([lat, lon], Math.max(map.getZoom(), 15));
+            m.openPopup();
+          };
+          $("list").appendChild(row);
+        });
+        const b = L.latLng(center.lat, center.lon).toBounds(radius * 2000);
+        map.once("moveend", declutter);
+        map.fitBounds(b, { ...pad(10), maxZoom: 15 });
+      }
+      /* Zone occupée par le sheet : la carte se cale dans le reste */
+      const pad = (extra = 0) => ({
+        paddingTopLeft: [desktop() ? sheet.offsetWidth + 30 : 20, 80],
+        paddingBottomRight: [20, desktop() ? 20 : innerHeight * 0.45 + extra],
+      });
+      /* Anti-chevauchement : les moins chers gardent leur prix, les autres deviennent des points */
+      const PIN_W = 70,
+        PIN_H = 32; /* emprise d'un pin avec prix, voir .pin */
+      function declutter() {
+        const taken = [];
+        for (const id of new Set([selectedId, ...markers.keys()])) {
+          const m = markers.get(id),
+            pin = m?.getElement()?.firstChild;
+          if (!pin) continue;
+          const p = map.latLngToContainerPoint(m.getLatLng()),
+            box = [p.x - PIN_W / 2, p.y - PIN_H, p.x + PIN_W / 2, p.y],
+            mini =
+              id !== selectedId &&
+              taken.some(
+                (t) =>
+                  box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1],
+              );
+          pin.classList.toggle("mini", mini);
+          if (!mini) taken.push(box);
+        }
+      }
+      map.on("zoomend moveend", declutter);
+      function select(id) {
+        markers.get(selectedId)?.getElement()?.classList.remove("sel");
+        selectedId = id;
+        markers.get(id)?.getElement()?.classList.add("sel");
+        declutter();
+      }
+      let accCircle = null;
+      function setCenter(lat, lon, acc) {
+        center = { lat, lon };
+        if (meMark) meMark.remove();
+        if (accCircle) accCircle.remove();
+        accCircle = acc
+          ? L.circle([lat, lon], {
+              radius: acc,
+              weight: 0,
+              fillColor: "#007aff",
+              fillOpacity: 0.12,
+              interactive: false,
+            }).addTo(map)
+          : null;
+        meMark = L.marker([lat, lon], {
+          icon: L.divIcon({
+            className: "",
+            iconSize: [18, 18],
+            html: '<div class="me"></div>',
+          }),
+          interactive: false,
+          zIndexOffset: -500,
+        }).addTo(map);
+        map.setView([lat, lon], 13);
+        load();
+      }
+      $("loc").onclick = () => {
+        if (!navigator.geolocation) {
+          $("sub").textContent = "Position indisponible";
+          return;
+        }
+        $("sub").textContent = "Localisation…";
+        navigator.geolocation.getCurrentPosition(
+          (p) =>
+            setCenter(p.coords.latitude, p.coords.longitude, p.coords.accuracy),
+          () => {
+            $("sub").textContent = "Position refusée. Recherche une ville.";
+            load();
+          },
+          { enableHighAccuracy: true, timeout: 10000 },
+        );
+      };
+      $("q").addEventListener("keydown", async (e) => {
+        if (e.key !== "Enter") return;
+        const q = e.target.value.trim();
+        if (!q) return;
+        e.target.blur();
+        $("sub").textContent = "Recherche…";
+        try {
+          const r = await (
+              await fetch(
+                "https://api-adresse.data.gouv.fr/search/?limit=1&q=" +
+                  encodeURIComponent(q),
+              )
+            ).json(),
+            f = r.features[0];
+          if (!f) {
+            $("sub").textContent = "Adresse introuvable";
+            return;
+          }
+          setCenter(f.geometry.coordinates[1], f.geometry.coordinates[0]);
+        } catch {
+          $("sub").textContent = "Recherche impossible";
+        }
+      });
+      const sheet = $("sheet"),
+        dragEl = $("drag"),
+        still = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
+      let det = "half",
+        y = 0,
+        raf = 0,
+        base = 0,
+        sy = 0,
+        P = {},
+        hist = [];
+      const pos = () => {
+          const h = sheet.offsetHeight;
+          return { full: 0, half: h - innerHeight * 0.45, peek: h - 215 };
+        },
+        setY = (v) => {
+          y = v;
+          sheet.style.setProperty("--y", v + "px");
+        },
+        rubber = (o, d = 400, c = 0.55) => (o * d * c) / (d + c * Math.abs(o)),
+        project = (v, r = 0.998) => ((v / 1000) * r) / (1 - r);
+      function snap(n, v0 = 0, now) {
+        det = n;
+        cancelAnimationFrame(raf);
+        const T = pos()[n];
+        if (now || still()) {
+          setY(T);
+          return;
+        }
+        const w = (2 * Math.PI) / 0.32,
+          z = Math.abs(v0) > 300 ? 0.8 : 1;
+        let vy = v0,
+          last = performance.now();
+        const step = (t) => {
+          const dt = Math.min((t - last) / 1000, 1 / 30);
+          last = t;
+          vy += (-w * w * (y - T) - 2 * z * w * vy) * dt;
+          setY(y + vy * dt);
+          if (Math.abs(y - T) < 0.3 && Math.abs(vy) < 5) {
+            setY(T);
+          } else raf = requestAnimationFrame(step);
+        };
+        raf = requestAnimationFrame(step);
+      }
+      dragEl.addEventListener("pointerdown", (e) => {
+        if (desktop()) return;
+        cancelAnimationFrame(raf);
+        base = y;
+        P = pos();
+        sy = e.clientY;
+        hist = [[performance.now(), e.clientY]];
+        dragEl.setPointerCapture(e.pointerId);
+      });
+      dragEl.addEventListener("pointermove", (e) => {
+        if (!dragEl.hasPointerCapture(e.pointerId)) return;
+        const t = performance.now(),
+          p = P,
+          raw = base + e.clientY - sy;
+        hist.push([t, e.clientY]);
+        hist = hist.filter((h) => t - h[0] < 100);
+        setY(
+          raw < 0
+            ? -rubber(-raw)
+            : raw > p.peek
+              ? p.peek + rubber(raw - p.peek)
+              : raw,
+        );
+      });
+      const release = (e) => {
+        if (!dragEl.hasPointerCapture(e.pointerId)) return;
+        const a = hist[0],
+          b = hist.at(-1),
+          v =
+            a && b && b[0] > a[0] ? ((b[1] - a[1]) / (b[0] - a[0])) * 1000 : 0,
+          p = P,
+          end = y + project(v);
+        snap(
+          Object.keys(p).reduce(
+            (k, n) => (Math.abs(p[n] - end) < Math.abs(p[k] - end) ? n : k),
+            "half",
+          ),
+          v,
+        );
+      };
+      dragEl.addEventListener("pointerup", release);
+      dragEl.addEventListener("pointercancel", release);
+      addEventListener("resize", () => {
+        if (desktop()) {
+          cancelAnimationFrame(raf);
+          sheet.style.removeProperty("--y");
+        } else snap(det, 0, true);
+      });
+      buildControls();
+      if (!desktop()) snap("half", 0, true);
+      if (navigator.geolocation) $("loc").click();
+      else load();
+    </script>
+  </body>
 </html>
